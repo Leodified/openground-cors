@@ -9,19 +9,19 @@ export type Geometry =
 export const CATEGORIES: Record<Category, { label: string; color: string; geom: Geometry["type"]; kinds: string[] }> = {
   road: {
     label: "Road",
-    color: "#c2362b",
+    color: "#d4352a",
     geom: "LineString",
     kinds: ["Road", "Footpath", "Pothole", "Speed breaker", "Bus stop", "Damaged section"],
   },
   park: {
     label: "Park or open space",
-    color: "#2d7a4b",
+    color: "#1f8a4c",
     geom: "Polygon",
     kinds: ["Park", "Playground", "Garden", "Open ground", "Tree"],
   },
   utility: {
     label: "Utility",
-    color: "#1f63a8",
+    color: "#2456c8",
     geom: "Point",
     kinds: ["Streetlight", "Water tap", "Water pipeline", "Drain or manhole", "Electric pole", "Transformer", "Dustbin", "Toilet"],
   },
@@ -45,6 +45,7 @@ export type MappedFeature = {
   mappedBy: string;
   createdAt: string;
   importedFrom?: string;
+  samples?: number;
 };
 
 const KEY = "openground.features.v1";

@@ -119,7 +119,11 @@ export const STUDY = {
    "kin": 0.232,
    "static": 0.016,
    "vspp": 15.339,
-   "vstatic": 0.442
+   "vstatic": 0.442,
+   "kinD": 0.0355,
+   "kinD95": 0.0597,
+   "staticD": 0.02,
+   "vD": 0.2292
   },
   {
    "code": "KULH",
@@ -129,7 +133,11 @@ export const STUDY = {
    "kin": 0.213,
    "static": 0.048,
    "vspp": 16.607,
-   "vstatic": 0.089
+   "vstatic": 0.089,
+   "kinD": 0.0192,
+   "kinD95": 0.039,
+   "staticD": 0.0076,
+   "vD": 0.2217
   },
   {
    "code": "ROO3",
@@ -139,7 +147,11 @@ export const STUDY = {
    "kin": 0.176,
    "static": 0.097,
    "vspp": 16.548,
-   "vstatic": 0.073
+   "vstatic": 0.073,
+   "kinD": 0.0437,
+   "kinD95": 0.0616,
+   "staticD": 0.039,
+   "vD": 0.2168
   },
   {
    "code": "BHAT",
@@ -149,7 +161,11 @@ export const STUDY = {
    "kin": 0.514,
    "static": 0.107,
    "vspp": 13.623,
-   "vstatic": 0.388
+   "vstatic": 0.388,
+   "kinD": 0.0308,
+   "kinD95": 0.0439,
+   "staticD": 0.0326,
+   "vD": 0.2058
   },
   {
    "code": "STPU",
@@ -159,7 +175,11 @@ export const STUDY = {
    "kin": 0.519,
    "static": 0.144,
    "vspp": 15.831,
-   "vstatic": 0.211
+   "vstatic": 0.211,
+   "kinD": 0.0444,
+   "kinD95": 0.0799,
+   "staticD": 0.0175,
+   "vD": 0.2686
   },
   {
    "code": "MORI",
@@ -169,7 +189,11 @@ export const STUDY = {
    "kin": 0.273,
    "static": 0.105,
    "vspp": 14.543,
-   "vstatic": 0.284
+   "vstatic": 0.284,
+   "kinD": 0.0317,
+   "kinD95": 0.0506,
+   "staticD": 0.0243,
+   "vD": 0.21
   },
   {
    "code": "RUDR",
@@ -179,7 +203,11 @@ export const STUDY = {
    "kin": 0.571,
    "static": 0.098,
    "vspp": 16.259,
-   "vstatic": 0.315
+   "vstatic": 0.315,
+   "kinD": 0.0462,
+   "kinD95": 0.0754,
+   "staticD": 0.0379,
+   "vD": 0.2265
   },
   {
    "code": "RMNG",
@@ -189,7 +217,11 @@ export const STUDY = {
    "kin": 0.625,
    "static": 0.137,
    "vspp": 17.534,
-   "vstatic": 0.298
+   "vstatic": 0.298,
+   "kinD": 0.0304,
+   "kinD95": 0.0522,
+   "staticD": 0.0128,
+   "vD": 0.2248
   },
   {
    "code": "JOSH",
@@ -199,7 +231,11 @@ export const STUDY = {
    "kin": 1.596,
    "static": 1.287,
    "vspp": 13.702,
-   "vstatic": 1.335
+   "vstatic": 1.335,
+   "kinD": 1.3478,
+   "kinD95": 1.3674,
+   "staticD": 1.3478,
+   "vD": 1.0231
   },
   {
    "code": "BAIJ",
@@ -209,7 +245,11 @@ export const STUDY = {
    "kin": 0.768,
    "static": 0.158,
    "vspp": 16.488,
-   "vstatic": 0.519
+   "vstatic": 0.519,
+   "kinD": 0.0245,
+   "kinD95": 0.0444,
+   "staticD": 0.0092,
+   "vD": 0.2345
   },
   {
    "code": "HALD",
@@ -219,7 +259,11 @@ export const STUDY = {
    "kin": 0.749,
    "static": 0.198,
    "vspp": 17.753,
-   "vstatic": 0.398
+   "vstatic": 0.398,
+   "kinD": 0.0461,
+   "kinD95": 0.0782,
+   "staticD": 0.0334,
+   "vD": 0.2155
   },
   {
    "code": "PITH",
@@ -229,7 +273,11 @@ export const STUDY = {
    "kin": 0.859,
    "static": 0.27,
    "vspp": 15.92,
-   "vstatic": 0.731
+   "vstatic": 0.731,
+   "kinD": 0.022,
+   "kinD95": 0.0376,
+   "staticD": 0.0123,
+   "vD": 0.231
   },
   {
    "code": "KHA3",
@@ -239,7 +287,11 @@ export const STUDY = {
    "kin": 0.871,
    "static": 0.27,
    "vspp": 17.526,
-   "vstatic": 0.384
+   "vstatic": 0.384,
+   "kinD": 0.0606,
+   "kinD95": 0.0802,
+   "staticD": 0.0556,
+   "vD": 0.1874
   }
  ]
 };

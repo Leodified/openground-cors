@@ -7,18 +7,20 @@ export type Method = "phone" | "dgnss" | "kinematic" | "static" | "rtk_fixed";
 export const METHODS: { id: Method; label: string; help: string }[] = [
   { id: "phone", label: "Phone GPS only", help: "Position straight from the phone, no CORS correction." },
   { id: "dgnss", label: "CORS code correction (DGNSS)", help: "Phone or receiver data corrected with a CORS station's code observations." },
-  { id: "kinematic", label: "CORS carrier phase, float", help: "Carrier phase processing against CORS without fixed ambiguities." },
+  { id: "kinematic", label: "CORS carrier phase (PPK)", help: "Carrier phase processed afterwards against a CORS station. Measured on survey receivers; a phone will be less accurate, so import its RTKLIB .pos file instead when you can." },
   { id: "rtk_fixed", label: "CORS carrier phase, fixed (RTK/PPK)", help: "Ambiguities fixed. Nominal value from receiver specifications, not yet measured in our study." },
   { id: "static", label: "CORS static occupation", help: "Antenna held still on the point for a long session, processed against CORS." },
 ];
 
 // Horizontal RMS error model: a + b * distance_km (metres).
-// Fitted on our study of 11 Survey of India CORS baselines (37 to 241 km), base DEHD, 1 Jul 2026.
-// JOSH excluded: its published file coordinates are about 1.29 m off (checked from two bases).
+// Fitted on our study of 12 Survey of India CORS baselines (37 to 241 km), base DEHD, 1 Jul 2026.
+// DGNSS: RTKLIB code differential. Carrier phase and static: improved processing (GPS, Galileo, BeiDou, QZSS,
+// estimated slant ionosphere and zenith troposphere). These are survey receivers; phones will be noisier.
+// JOSH excluded: its recorded coordinates are about 1.3 m off (checked from two bases).
 const MODEL: Record<Exclude<Method, "phone">, { a: number; b: number; source: "measured" | "nominal" }> = {
   dgnss: { a: 0.201, b: 0.00231, source: "measured" },
-  kinematic: { a: 0.139, b: 0.00333, source: "measured" },
-  static: { a: 0.015, b: 0.00104, source: "measured" },
+  kinematic: { a: 0.0315, b: 0.00004, source: "measured" },
+  static: { a: 0.0198, b: 0.000045, source: "measured" },
   rtk_fixed: { a: 0.01, b: 0.001, source: "nominal" },
 };
 
@@ -53,7 +55,7 @@ export function estimateAccuracy(method: Method, baselineKm: number | null, phon
   if (baselineKm === null) return { metres: NaN, source: "no CORS station" };
   return {
     metres: m.a + m.b * baselineKm,
-    source: m.source === "measured" ? "our CORS study" : "receiver nominal spec",
+    source: m.source === "measured" ? "our CORS study on survey receivers" : "receiver nominal spec",
   };
 }
 

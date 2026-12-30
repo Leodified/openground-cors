@@ -100,7 +100,7 @@ export function parseGeoJSON(text: string, fileName: string, mappedBy: string): 
       const p = f.properties ?? {};
       const category = p.category && p.category in CATEGORIES ? p.category : f.geometry.type === "Point" ? "utility" : f.geometry.type === "LineString" ? "road" : "park";
       return {
-        id: p.id ?? newId(),
+        id: typeof p.id === "string" && /^[a-z0-9]{6,40}$/i.test(p.id) ? p.id : newId(),
         category,
         kind: p.kind ?? CATEGORIES[category].kinds[0],
         name: p.name ?? "Imported feature",

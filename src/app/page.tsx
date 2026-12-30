@@ -12,8 +12,8 @@ export default function Home() {
         <div className="hero-text">
           <h1>Map what&apos;s broken on your street, and show exactly how precisely it&apos;s placed.</h1>
           <p className="hero-sub">
-            Students mark the roads, parks and utilities around them. Survey of India&apos;s CORS network corrects each
-            position, and every point on the map shows exactly how sure we are of it.
+            Students map roads, parks and utilities using phone GPS or imported CORS corrections.
+            Each point shows how its position was measured and its estimated accuracy.
           </p>
           <div className="hero-actions">
             <Link href="/map" className="btn btn-primary btn-lg">Start mapping</Link>

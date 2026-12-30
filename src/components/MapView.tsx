@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { CATEGORIES, featureCentroid, type MappedFeature } from "@/lib/features";
@@ -36,8 +36,10 @@ export default function MapView(p: Props) {
   const tiles = useRef<{ map: L.TileLayer; satellite: L.TileLayer } | null>(null);
   const clickRef = useRef(p.onMapClick);
   const selectRef = useRef(p.onSelect);
-  clickRef.current = p.onMapClick;
-  selectRef.current = p.onSelect;
+  useLayoutEffect(() => {
+    clickRef.current = p.onMapClick;
+    selectRef.current = p.onSelect;
+  }, [p.onMapClick, p.onSelect]);
 
   useEffect(() => {
     if (!el.current || map.current) return;

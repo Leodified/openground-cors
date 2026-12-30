@@ -46,33 +46,37 @@ export default function Mapper() {
   const [flyTo, setFlyTo] = useState<{ lat: number; lon: number; zoom: number; key: number } | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const watchRef = useRef<number | null>(null);
+  const timeoutRef = useRef<number | null>(null);
   const finishRef = useRef<(() => void) | null>(null);
   const featuresRef = useRef(features);
-  featuresRef.current = features;
 
   const flash = (m: string) => { setMessage(m); setTimeout(() => setMessage(null), 4000); };
 
   const refresh = useCallback(async () => {
     const { features: list, status } = await loadAll();
+    featuresRef.current = list;
     setFeatures(list);
-    setSync(status);
-    if (status === "shared") {
-      await flush(list);
-      setPending(pendingIds());
-    } else {
-      setPending(pendingIds());
-    }
+    const failed = status === "shared" && !(await flush(list));
+    setSync(failed ? "offline" : status);
+    setPending(pendingIds());
   }, []);
 
   useEffect(() => {
-    try {
-      setCustomStations(JSON.parse(localStorage.getItem(STATION_KEY) ?? "[]"));
-      setWho(localStorage.getItem(NAME_KEY) ?? "");
-    } catch {}
-    refresh().finally(() => setReady(true));
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        setCustomStations(JSON.parse(localStorage.getItem(STATION_KEY) ?? "[]"));
+        setWho(localStorage.getItem(NAME_KEY) ?? "");
+      } catch {}
+      refresh().finally(() => setReady(true));
+    });
     const onOnline = () => refresh();
     window.addEventListener("online", onOnline);
-    return () => window.removeEventListener("online", onOnline);
+    return () => {
+      active = false;
+      window.removeEventListener("online", onOnline);
+    };
   }, [refresh]);
 
   // Pull teammates' changes every 30 s while nothing is being drawn.
@@ -83,11 +87,11 @@ export default function Mapper() {
     return () => clearInterval(t);
   }, [ready, busy, refresh]);
 
-  useEffect(() => { if (ready) saveFeatures(features); }, [features, ready]);
   useEffect(() => { if (ready) try { localStorage.setItem(STATION_KEY, JSON.stringify(customStations)); } catch {} }, [customStations, ready]);
   useEffect(() => { if (ready) try { localStorage.setItem(NAME_KEY, who); } catch {} }, [who, ready]);
 
   async function push() {
+    saveFeatures(featuresRef.current);
     const ok = await flush(featuresRef.current);
     setPending(pendingIds());
     if (!ok && sync === "shared") setSync("offline");
@@ -117,18 +121,22 @@ export default function Mapper() {
 
   function stopCapture() {
     if (watchRef.current !== null) navigator.geolocation.clearWatch(watchRef.current);
+    if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
     watchRef.current = null;
+    timeoutRef.current = null;
+    finishRef.current = null;
   }
   useEffect(() => stopCapture, []);
 
   /** Averages phone readings for up to 15 s, weighting each by how accurate the phone says it is. */
-  function captureLocation() {
+  function captureLocation(event: React.MouseEvent<HTMLButtonElement>) {
     if (!draft) return;
     if (!navigator.geolocation) return flash("This browser can't read your location. Tap the map instead.");
     const readings: { lat: number; lon: number; acc: number }[] = [];
-    const t0 = Date.now();
+    const t0 = event.timeStamp;
     setCapture({ n: 0, best: NaN, elapsed: 0 });
     const finish = () => {
+      if (finishRef.current !== finish) return;
       stopCapture();
       setCapture(null);
       if (!readings.length) return flash("Couldn't get a location fix. Try again outside, or tap the map.");
@@ -144,22 +152,24 @@ export default function Mapper() {
       setFlyTo({ lat, lon, zoom: 19, key: Date.now() });
       if (geom === "Point") openForm(draft.category);
     };
+    finishRef.current = finish;
     watchRef.current = navigator.geolocation.watchPosition(
       (pos) => {
+        if (finishRef.current !== finish || !(pos.coords.accuracy > 0)) return;
         readings.push({ lat: pos.coords.latitude, lon: pos.coords.longitude, acc: pos.coords.accuracy });
-        const elapsed = (Date.now() - t0) / 1000;
+        const elapsed = (performance.now() - t0) / 1000;
         setCapture({ n: readings.length, best: Math.min(...readings.map((r) => r.acc)), elapsed });
         if (elapsed >= CAPTURE_SECONDS) finish();
       },
       (err) => {
+        if (finishRef.current !== finish) return;
         stopCapture();
         setCapture(null);
         flash(err.code === 1 ? "Location permission was denied. Allow it in the browser, or tap the map." : "Couldn't get a location fix. Try again outside, or tap the map.");
       },
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
     );
-    setTimeout(() => { if (watchRef.current !== null) finish(); }, (CAPTURE_SECONDS + 3) * 1000);
-    finishRef.current = finish;
+    timeoutRef.current = window.setTimeout(finish, (CAPTURE_SECONDS + 3) * 1000);
   }
 
   function openForm(category: Category) {
@@ -250,7 +260,8 @@ export default function Mapper() {
         return { ...f, nearestStation: near?.station.code ?? null, baselineKm: near ? Math.round(near.km * 10) / 10 : null };
       });
       if (added.length === 0) return flash(`No usable features found in ${file.name}.`);
-      const next = [...added, ...featuresRef.current];
+      const imported = new Map(added.map((f) => [f.id, f]));
+      const next = [...imported.values(), ...featuresRef.current.filter((f) => !imported.has(f.id))];
       featuresRef.current = next;
       setFeatures(next);
       const [lon, lat] = featureCentroid(added[0].geometry);
@@ -418,6 +429,7 @@ export default function Mapper() {
                 {METHODS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
               </select>
               <small>{METHODS.find((m) => m.id === form.method)?.help}</small>
+              {form.method !== "phone" && <small>Choosing a method estimates accuracy only. Import an RTKLIB .pos file to use corrected coordinates.</small>}
             </label>
             <AccuracyCard metres={preview.acc.metres} source={preview.acc.source + (form.method === "phone" && draft.samples ? `, ${draft.samples} readings averaged` : "")} near={preview.near} />
             <div className="btn-row">

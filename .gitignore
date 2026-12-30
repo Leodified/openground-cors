@@ -13,6 +13,10 @@
 # testing
 /coverage
 
+# Local Survey of India data and uploads
+cors_data/
+/backend/data/
+
 # next.js
 /.next/
 /out/
